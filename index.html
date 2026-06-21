@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBI Launcher â TiendaNube CX</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #00b560;
+      --green-d: #009950;
+      --red:     #e74c3c;
+      --red-d:   #c0392b;
+      --blue:    #3498db;
+      --gray-1:  #f4f6f8;
+      --gray-2:  #e8ecef;
+      --gray-3:  #b0bec5;
+      --gray-4:  #546e7a;
+      --gray-5:  #263238;
+      --white:   #ffffff;
+      --radius:  10px;
+      --shadow:  0 2px 12px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--gray-1);
+      color: var(--gray-5);
+      min-height: 100vh;
+    }
+
+    /* ââ Header ââ */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-2);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 56px;
+    }
+    header .logo { width: 28px; height: 28px; }
+    header h1 { font-size: 16px; font-weight: 700; color: var(--gray-5); }
+    header span { font-size: 13px; color: var(--gray-3); margin-left: 4px; }
+    .pending-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: white;
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    /* ââ Tabs ââ */
+    .tabs {
+      display: flex;
+      gap: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-2);
+      padding: 0 24px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-4);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color .15s, border-color .15s;
+    }
+    .tab-btn:hover { color: var(--green); }
+    .tab-btn.active { color: var(--green); border-bottom-color: var(--green); font-weight: 700; }
+    .tab-btn .count {
+      display: inline-block;
+      background: var(--red);
+      color: white;
+      border-radius: 99px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    /* ââ Layout ââ */
+    main { max-width: 860px; margin: 0 auto; padding: 28px 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ââ Card ââ */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 15px; font-weight: 700; margin-bottom: 18px; color: var(--gray-5); }
+
+    /* ââ Form elements ââ */
+    .form-row { display: grid; gap: 16px; margin-bottom: 16px; }
+    .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-4); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+    select, input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--gray-2);
+      border-radius: 7px;
+      font-size: 14px;
+      color: var(--gray-5);
+      background: var(--white);
+      outline: none;
+      transition: border-color .15s;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--green); }
+    textarea { resize: vertical; min-height: 110px; font-family: inherit; }
+
+    /* ââ Buttons ââ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--green-d); }
+    .btn-secondary { background: var(--gray-2); color: var(--gray-5); }
+    .btn-secondary:hover:not(:disabled) { background: var(--gray-3); }
+    .btn-approve { background: var(--green); color: white; padding: 7px 14px; font-size: 13px; }
+    .btn-approve:hover { background: var(--green-d); }
+    .btn-reject { background: #fff0f0; color: var(--red); border: 1.5px solid #ffc5c5; padding: 7px 14px; font-size: 13px; }
+    .btn-reject:hover { background: #ffe0e0; }
+    .btn-copy { background: #e8f4fd; color: var(--blue); border: 1.5px solid #bee3f8; }
+    .btn-copy:hover { background: #d0eafa; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ââ Prompt box ââ */
+    .prompt-box {
+      background: #f8f9fa;
+      border: 1.5px dashed var(--gray-3);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      display: none;
+    }
+    .prompt-box label { margin-bottom: 10px; }
+    .prompt-box textarea {
+      background: var(--white);
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: var(--gray-4);
+      min-height: 80px;
+    }
+    .prompt-box .actions { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+    .prompt-box .hint { font-size: 12px; color: var(--gray-3); }
+
+    /* ââ Info banner ââ */
+    .info-banner {
+      background: #e8f4fd;
+      border: 1px solid #bee3f8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #1a6a9a;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .info-banner .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* ââ SBI Card ââ */
+    .sbi-card {
+      border: 1.5px solid var(--gray-2);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+      background: var(--white);
+      transition: box-shadow .15s;
+    }
+    .sbi-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .sbi-card.positivo { border-left: 4px solid var(--green); }
+    .sbi-card.mejorar  { border-left: 4px solid #f39c12; }
+
+    .sbi-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sbi-guru { font-weight: 700; font-size: 15px; }
+    .sbi-subnivel {
+      font-size: 12px;
+      background: var(--gray-2);
+      color: var(--gray-4);
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+    .sbi-tipo {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .sbi-tipo.positivo { background: #e8faf2; color: var(--green); }
+    .sbi-tipo.mejorar  { background: #fef9e7; color: #e67e22; }
+    .sbi-actions { margin-left: auto; display: flex; gap: 8px; }
+
+    .sbi-body { font-size: 13px; color: var(--gray-4); }
+    .sbi-body dt {
+      font-weight: 700;
+      color: var(--gray-5);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-top: 10px;
+      margin-bottom: 3px;
+    }
+    .sbi-body dd { line-height: 1.5; }
+    .sbi-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--gray-2);
+    }
+    .sbi-tag {
+      font-size: 11px;
+      background: var(--gray-1);
+      color: var(--gray-4);
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--gray-2);
+    }
+
+    /* ââ Channels list ââ */
+    .channels-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .channel-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gray-1);
+      border: 1.5px solid var(--gray-2);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .channel-chip input[type="checkbox"] { cursor: pointer; accent-color: var(--green); }
+    .channel-chip:hover { border-color: var(--green); }
+    .channel-chip.custom { border-color: var(--blue); background: #e8f4fd; }
+
+    .add-channel-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .add-channel-row input { flex: 1; }
+
+    /* ââ Historial filters ââ */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* ââ Empty state ââ */
+    .empty {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--gray-3);
+    }
+    .empty .icon { font-size: 40px; margin-bottom: 12px; }
+    .empty p { font-size: 14px; }
+
+    /* ââ Toast ââ */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--gray-5);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    }
+    #toast.green { background: var(--green); }
+    #toast.red   { background: var(--red); }
+
+    /* ââ Loading spinner ââ */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ââ Responsive ââ */
+    @media (max-width: 600px) {
+      .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+      .sbi-actions { margin-left: 0; width: 100%; margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg class="logo" viewBox="0 0 32 32" fill="none">
+    <rect width="32" height="32" rx="8" fill="#00b560"/>
+    <path d="M8 16l5 5 11-10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h1>SBI Launcher</h1>
+  <span>TiendaNube CX â AnÃ¡lisis de comportamientos</span>
+  <span class="pending-badge" id="headerBadge">0 pendientes</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="slack">ð AnÃ¡lisis de Slack</button>
+  <button class="tab-btn" data-tab="manual">âï¸ SBI Manual</button>
+  <button class="tab-btn" data-tab="pending">â³ Pendientes <span class="count" id="pendingCount" style="display:none">0</span></button>
+  <button class="tab-btn" data-tab="history">ð Historial</button>
+</div>
+
+<main>
+
+  <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+       TAB 1: ANÃLISIS DE SLACK
+  ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+  <div class="tab-panel active" id="tab-slack">
+
+    <div class="info-banner">
+      <span class="icon">ð¡</span>
+      <span>ConfigurÃ¡ el anÃ¡lisis aquÃ­ y copiÃ¡ el prompt para pegarlo en Cowork. Cuando el anÃ¡lisis termine, los SBIs candidatos aparecerÃ¡n en la pestaÃ±a <strong>Pendientes</strong>.</span>
+    </div>
+
+    <div class="card">
+      <h2>Configurar anÃ¡lisis</h2>
+
+      <div class="form-row cols-2">
+        <div>
+          <label>Equipo</label>
+          <select id="slackEquipo" onchange="onEquipoChange('slack')">
+            <option value="">Seleccionar equipo...</option>
+            <option value="Marketing Nube">Marketing Nube</option>
+            <option value="Bido">Bido</option>
+          </select>
+        </div>
+        <div>
+          <label>PerÃ­odo</label>
+          <div class="form-row cols-2" style="margin-bottom:0;gap:8px">
+            <input type="date" id="slackDesde" />
+            <input type="date" id="slackHasta" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label>Canales a analizar</label>
+        <div id="channelsList" class="channels-list">
+          <span style="font-size:13px;color:var(--gray-3)">Elige un equipo para ver los canales</span>
+        </div>
+        <div class="add-channel-row" id="addChannelRow" style="display:none">
+          <input type="text" id="newChannelName" placeholder="Nombre del canal (ej: #ma-nuevo)" />
+          <button class="btn btn-secondary btn-sm" onclick="addCustomChannel()">+ Agregar</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <label>GurÃºs del equipo</label>
+        <div id="gurusList" style="font-size:13px;color:var(--gray-3)">Elige un equipo para ver los gurÃºs</div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnGenPrompt" onclick="generarPromptSlack()" disabled>
+          ð Generar prompt de anÃ¡lisis
+        </button>
+        <button class="btn btn-secondary" onclick="cargarPendientes()">
+          ð Ver resultados en Pendientes
+        </button>
+      </div>
+
+      <div class="prompt-box" id="promptBoxSlack">
+        <label>ð CopiÃ¡ este prompt y pegalo en Cowork</label>
+        <textarea id="promptTextSlack" readonly rows="6"></textarea>
+        <div class="actions">
+          <button class="btn btn-copy btn-sm" onclick="copiarPrompt('slack')">ð Copiar prompt</button>
+          <span class="hint">DespuÃ©s de pegar en Cowork y recibir el anÃ¡lisis, los SBIs quedarÃ¡n en "Pendientes" automÃ¡ticamente.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+       TAB 2: SBI MANUAL
+  ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+  <div class="tab-panel" id="tab-manual">
+
+    <div class="info-banner">
+      <span class="icon">âï¸</span>
+      <span>DescribÃ­ la situaciÃ³n que observaste. Claude va a determinar si es SBI positivo o a mejorar y lo va a estructurar. El resultado aparece abajo y queda guardado en Pendientes para que lo apruebes.</span>
+    </div>
+
+    <div class="card">
+      <h2>Nueva situaciÃ³n</h2>
+
+      <div class="form-row cols-2">
+        <div>
+          <label>Equipo</label>
+          <select id="manualEquipo" onchange="onEquipoChange('manual')">
+            <option value="">Seleccionar equipo...</option>
+            <option value="Marketing Nube">Marketing Nube</option>
+            <option value="Bido">Bido</option>
+          </select>
+        </div>
+        <div>
+          <label>GurÃº</label>
+          <select id="manualGuru">
+            <option value="">Seleccionar gurÃº...</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label>DescribÃ­ la situaciÃ³n que observaste</label>
+        <textarea id="manualDesc" placeholder="DescribÃ­ quÃ© pasÃ³ â en una 1:1, en una call, en persona o en Slack. SÃ© especÃ­fico: cuÃ¡ndo fue, quÃ© dijo o hizo el gurÃº, y quÃ© efecto tuvo." oninput="document.getElementById('charCount').textContent = this.value.length"></textarea>
+        <div style="text-align:right;font-size:12px;color:var(--gray-3);margin-top:4px"><span id="charCount">0</span> caracteres</div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnGenManual" onclick="generarPromptManual()" disabled>
+          â¨ Generar prompt de anÃ¡lisis
+        </button>
+      </div>
+
+      <div class="prompt-box" id="promptBoxManual">
+        <label>ð CopiÃ¡ este prompt y pegalo en Cowork</label>
+        <textarea id="promptTextManual" readonly rows="6"></textarea>
+        <div class="actions">
+          <button class="btn btn-copy btn-sm" onclick="copiarPrompt('manual')">ð Copiar prompt</button>
+          <span class="hint">Cowork analizarÃ¡ la situaciÃ³n y la guardarÃ¡ automÃ¡ticamente en Pendientes.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+       TAB 3: PENDIENTES
+  ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+  <div class="tab-panel" id="tab-pending">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2 style="font-size:17px;font-weight:700">SBIs pendientes de aprobaciÃ³n</h2>
+        <p style="font-size:13px;color:var(--gray-3);margin-top:4px">RevisÃ¡ cada candidato y decidÃ­ si lo aprobÃ¡s o rechazÃ¡s.</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="cargarPendientes()">ð Actualizar</button>
+    </div>
+
+    <div id="pendingList"></div>
+  </div>
+
+  <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+       TAB 4: HISTORIAL
+  ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
+  <div class="tab-panel" id="tab-history">
+
+    <div class="card">
+      <h2>Filtros</h2>
+      <div class="filter-bar">
+        <div>
+          <label>Desde</label>
+          <input type="date" id="hDesde" />
+        </div>
+        <div>
+          <label>Hasta</label>
+          <input type="date" id="hHasta" />
+        </div>
+        <div>
+          <label>Equipo</label>
+          <select id="hEquipo">
+            <option value="">Todos</option>
+            <option value="Marketing Nube">Marketing Nube</option>
+            <option value="Bido">Bido</option>
+          </select>
+        </div>
+        <div>
+          <label>GurÃº</label>
+          <select id="hGuru">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select id="hTipo">
+            <option value="">Todos</option>
+            <option value="Positivo">â Positivo</option>
+            <option value="A mejorar">â ï¸ A mejorar</option>
+          </select>
+        </div>
+        <div>
+          <label>Competencia PDI</label>
+          <select id="hCompetencia">
+            <option value="">Todas</option>
+            <option value="Capacidad de resoluciÃ³n">ResoluciÃ³n de problemas</option>
+            <option value="EspÃ­ritu Emprendedor">EspÃ­ritu Emprendedor</option>
+            <option value="ComunicaciÃ³n asertiva">ComunicaciÃ³n asertiva</option>
+            <option value="Cliente en el centro">Cliente en el centro</option>
+            <option value="Conocimiento tÃ©cnico">Conocimiento tÃ©cnico</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="cargarHistorial()">ð Buscar</button>
+        <button class="btn btn-secondary" onclick="limpiarFiltros()">â Limpiar</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportarCSV()" style="margin-left:auto">â¬ï¸ Exportar CSV</button>
+      </div>
+    </div>
+
+    <div id="historyStats" style="display:none" class="card" style="padding:16px">
+      <div id="statsContent"></div>
+    </div>
+
+    <div id="historyList"></div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// CONFIGURACIÃN â reemplazÃ¡ con tu URL de Apps Script
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+const APPS_SCRIPT_URL = 'TU_APPS_SCRIPT_URL_AQUI';
+
+// ââ Estado global ââ
+let gurusCache = {};
+let channelsCache = {};
+let pendingCache = [];
+let historyCache = [];
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// INIT
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  cargarPendientesSilencioso();
+  // Set fechas por defecto (semana actual)
+  const hoy = new Date();
+  const lunes = new Date(hoy);
+  lunes.setDate(hoy.getDate() - hoy.getDay() + 1);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('slackDesde').value = fmt(lunes);
+  document.getElementById('slackHasta').value = fmt(hoy);
+});
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// TABS
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'pending') cargarPendientes();
+      if (tab === 'history') { poblarGurusFiltro(); cargarHistorial(); }
+    });
+  });
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// APPS SCRIPT â fetch helper
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+async function appsGet(params) {
+  if (APPS_SCRIPT_URL === 'TU_APPS_SCRIPT_URL_AQUI') {
+    toast('âï¸ ConfigurÃ¡ el APPS_SCRIPT_URL en el cÃ³digo', 'red');
+    return null;
+  }
+  const url = APPS_SCRIPT_URL + '?' + new URLSearchParams(params);
+  try {
+    const r = await fetch(url);
+    return await r.json();
+  } catch (e) {
+    toast('Error al conectar con Google Sheets: ' + e.message, 'red');
+    return null;
+  }
+}
+
+async function appsPost(body) {
+  if (APPS_SCRIPT_URL === 'TU_APPS_SCRIPT_URL_AQUI') {
+    toast('âï¸ ConfigurÃ¡ el APPS_SCRIPT_URL en el cÃ³digo', 'red');
+    return null;
+  }
+  try {
+    const r = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' }, // Apps Script requiere esto
+      body: JSON.stringify(body),
+    });
+    return await r.json();
+  } catch (e) {
+    toast('Error al guardar: ' + e.message, 'red');
+    return null;
+  }
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// GURÃS Y CANALES
+// âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+async function onEquipoChange(prefix) {
+  const equipo = document.getElementById(prefix + 'Equipo').value;
+  if (!equipo) return;
+
+  // Cargar gurÃºs
+  if (!gurusCache[equipo]) {
+    gurusCache[equipo] = await appsGet({ action: 'getGurus', equipo }) || getGurusLocal(equipo);
+  }
+  const gurus = gurusCache[equipo];
+
+  if (prefix === 'slack') {
+    renderGurusSlack(gurus, equipo);
+    await cargarCanales(equipo);
+    document.getElementById('btnGenPrompt').disabled = false;
+  } else {
+    renderGurusManual(gurus);
+    document.getElementById('btnGenManual').disabled = false;
+  }
+}
+
+function renderGurusSlack(gurus, equipo) {
+  const el = document.getElementById('gurusList');
+  el.innerHTML = gurus.map(g =>
+    `<span style="display:inline-block;background:var(--gray-1);border:1px solid var(--gray-2);border-radius:6px;padding:4px 10px;font-size:12px;margin:3px">
+      ${g.Nombre} <span style="color:var(--gray-3)">${g.Subnivel}</span>
+      ${g['MÃ³dulo PDI'] ? `<span style="color:var(--blue)"> Â· ${g['MÃ³dulo PDI']}</span>` : ''}
+    </span>`
+  ).join('');
+}
+
+function renderGurusManual(gurus) {
+  const sel = document.getElementById('manualGuru');
+  sel.innerHTML = '<option value="">Seleccionar gurÃº...</option>';
+  gurus.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g.Nombre;
+    opt.dataset.subnivel = g.Subnivel;
+    opt.dataset.modulo = g['MÃ³dulo PDI'] || '';
+    opt.textContent = `${g.Nombre} â ${g.Subnivel}`;
+    sel.appendChild(opt);
+  });
+}
+
+async function cargarCanales(equipo) {
+  if (!channelsCache[equipo]) {
+    channelsCache[equipo] = await appsGet({ action: 'getChannels', equipo }) || getChannelsLocal(equipo);
+  }
+  renderCanales(channelsCache[equipo], equipo);
+  document.getElementById('addChannelRow').style.display = 'flex';
+}
+
+function renderCanales(canales, equipo) {
+  const el = document.getElementById('channelsList');
+  el.innerHTML = canales.map(c =>
+    `<label class="channel-chip ${c.custom ? 'custom' : ''}">
+      <input type="checkbox" class="canal-check" value="${c.id}" data-nombre="${c.nombre}" checked />
+      ${c.nombre}
+    </label>`
+  ).join('');
+}
+
+async function addCustomChannel() {
+  const equipo = document.getElementById('slackEquipo').value;
+  const nombre = document.getElementById('newChannelName').value.trim();
+  if (!equipo || !nombre) return toast('IngresÃ¡ el nombre del canal', 'red');
+
+  const canal = { nombre: nombre.startsWith('#') ? nombre : '#' + nombre, id: '' };
+  await appsPost({ action: 'addChannel', equipo, canal });
+  channelsCache[equipo] = null; // invalidar cache
+  await cargarCanales(equipo);
+  document.getElementById('newChannelName').value = '';
+  toast('Canal agregado â');
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// GENERAR PROMPTS
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function generarPromptSlack() {
+  const equipo = document.getElementById('slackEquipo').value;
+  const desde  = document.getElementById('slackDesde').value;
+  const hasta  = document.getElementById('slackHasta').value;
+
+  const canalesSeleccionados = [...document.querySelectorAll('.canal-check:checked')]
+    .map(c => c.dataset.nombre).join(', ');
+
+  const gurus = (gurusCache[equipo] || [])
+    .map(g => `${g.Nombre} (${g.Subnivel}${g['MÃ³dulo PDI'] ? ', PDI: ' + g['MÃ³dulo PDI'] : ''})`).join('\n- ');
+
+  const prompt = `Analizar SBIs de la semana para el equipo ${equipo}.
+
+PerÃ­odo: del ${desde} al ${hasta}
+Canales a analizar: ${canalesSeleccionados}
+
+GurÃºs y subniveles:
+- ${gurus}
+
+Instrucciones:
+1. Leer los canales indicados en ese perÃ­odo
+2. Identificar comportamientos SBI-ables segÃºn la matriz PDI
+3. Generar las fichas SBI con formato completo (SituaciÃ³n / Comportamiento / Impacto / Valor Cultural / Competencia PDI / Entrega PDI)
+4. Al finalizar, guardar los resultados automÃ¡ticamente en el dashboard via Apps Script`;
+
+  document.getElementById('promptTextSlack').value = prompt;
+  document.getElementById('promptBoxSlack').style.display = 'block';
+}
+
+function generarPromptManual() {
+  const equipo = document.getElementById('manualEquipo').value;
+  const sel    = document.getElementById('manualGuru');
+  const guru   = sel.options[sel.selectedIndex];
+  const desc   = document.getElementById('manualDesc').value.trim();
+
+  if (!equipo || !guru.value || !desc) {
+    toast('CompletÃ¡ equipo, gurÃº y descripciÃ³n', 'red'); return;
+  }
+
+  const subnivel = guru.dataset.subnivel;
+  const modulo   = guru.dataset.modulo;
+
+  const prompt = `Quiero registrar un SBI de ${guru.value}.
+
+Equipo: ${equipo}
+Subnivel: ${subnivel}${modulo ? '\nMÃ³dulo PDI en curso: ' + modulo : ''}
+
+SituaciÃ³n observada:
+${desc}
+
+Instrucciones:
+1. Evaluar si es un SBI positivo o a mejorar (no asumir, analizar el comportamiento)
+2. Estructurarlo en formato SBI (SituaciÃ³n / Comportamiento / Impacto)
+3. Mapearlo al valor cultural y competencia PDI que corresponda
+4. Generar la ficha completa
+5. Al finalizar, guardar automÃ¡ticamente en el dashboard via Apps Script`;
+
+  document.getElementById('promptTextManual').value = prompt;
+  document.getElementById('promptBoxManual').style.display = 'block';
+}
+
+function copiarPrompt(prefix) {
+  const id = prefix === 'slack' ? 'promptTextSlack' : 'promptTextManual';
+  const text = document.getElementById(id).value;
+  navigator.clipboard.writeText(text).then(() => toast('Prompt copiado â'));
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// PENDIENTES
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+async function cargarPendientesSilencioso() {
+  const data = await appsGet({ action: 'getPending' });
+  if (!data) return;
+  pendingCache = Array.isArray(data) ? data : [];
+  actualizarBadge(pendingCache.length);
+}
+
+async function cargarPendientes() {
+  document.getElementById('pendingList').innerHTML = '<div class="empty"><div class="icon">â³</div><p>Cargando...</p></div>';
+  const data = await appsGet({ action: 'getPending' });
+  if (!data) return;
+  pendingCache = Array.isArray(data) ? data : [];
+  actualizarBadge(pendingCache.length);
+  renderPendientes(pendingCache);
+}
+
+function renderPendientes(sbis) {
+  const el = document.getElementById('pendingList');
+  if (!sbis.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">â</div><p>No hay SBIs pendientes de revisiÃ³n</p></div>';
+    return;
+  }
+  el.innerHTML = sbis.map(sbi => renderSBICard(sbi, true)).join('');
+}
+
+function renderSBICard(sbi, showActions) {
+  const tipo = sbi['Tipo'] || '';
+  const esMejorar = tipo.toLowerCase().includes('mejorar') || tipo.toLowerCase().includes('â ï¸');
+  const tipoClass = esMejorar ? 'mejorar' : 'positivo';
+  const tipoLabel = esMejorar ? 'â ï¸ A mejorar' : 'â Positivo';
+
+  return `
+  <div class="sbi-card ${tipoClass}" id="card-${sbi['ID']}">
+    <div class="sbi-header">
+      <span class="sbi-guru">ð¤ ${sbi['GurÃº'] || 'â'}</span>
+      <span class="sbi-subnivel">${sbi['Subnivel'] || 'â'}</span>
+      <span class="sbi-tipo ${tipoClass}">${tipoLabel}</span>
+      ${showActions ? `
+      <div class="sbi-actions">
+        <button class="btn btn-approve" onclick="aprobar('${sbi['ID']}')">â Aprobar</button>
+        <button class="btn btn-reject"  onclick="rechazar('${sbi['ID']}')">â Rechazar</button>
+      </div>` : ''}
+    </div>
+    <dl class="sbi-body">
+      <dt>ð SituaciÃ³n</dt>
+      <dd>${sbi['SituaciÃ³n'] || 'â'}</dd>
+      <dt>ð¬ Comportamiento</dt>
+      <dd>${sbi['Comportamiento'] || 'â'}</dd>
+      <dt>ð¥ Impacto</dt>
+      <dd>${sbi['Impacto'] || 'â'}</dd>
+    </dl>
+    <div class="sbi-meta">
+      ${sbi['Valor Cultural']  ? `<span class="sbi-tag">ð·ï¸ ${sbi['Valor Cultural']}</span>` : ''}
+      ${sbi['Competencia PDI'] ? `<span class="sbi-tag">ð ${sbi['Competencia PDI']}</span>` : ''}
+      ${sbi['Entrega PDI']     ? `<span class="sbi-tag">ð ${sbi['Entrega PDI']}</span>` : ''}
+      ${sbi['Equipo']          ? `<span class="sbi-tag">ð¥ ${sbi['Equipo']}</span>` : ''}
+      ${sbi['Canal origen']    ? `<span class="sbi-tag"># ${sbi['Canal origen']}</span>` : ''}
+      ${sbi['Fuente']          ? `<span class="sbi-tag">${sbi['Fuente'] === 'manual' ? 'âï¸ Manual' : 'ð Slack'}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+async function aprobar(id) {
+  const card = document.getElementById('card-' + id);
+  if (card) card.style.opacity = '0.5';
+  const res = await appsPost({ action: 'approve', id });
+  if (res?.ok) {
+    pendingCache = pendingCache.filter(s => s['ID'] !== id);
+    actualizarBadge(pendingCache.length);
+    if (card) card.remove();
+    toast('SBI aprobado y guardado en la planilla â', 'green');
+    if (!pendingCache.length) renderPendientes([]);
+  } else {
+    if (card) card.style.opacity = '1';
+    toast('Error al aprobar: ' + (res?.error || ''), 'red');
+  }
+}
+
+async function rechazar(id) {
+  if (!confirm('Â¿Rechazar este SBI candidato? Se eliminarÃ¡ y no se guardarÃ¡.')) return;
+  const card = document.getElementById('card-' + id);
+  if (card) card.style.opacity = '0.5';
+  const res = await appsPost({ action: 'reject', id });
+  if (res?.ok) {
+    pendingCache = pendingCache.filter(s => s['ID'] !== id);
+    actualizarBadge(pendingCache.length);
+    if (card) card.remove();
+    toast('SBI rechazado');
+    if (!pendingCache.length) renderPendientes([]);
+  } else {
+    if (card) card.style.opacity = '1';
+    toast('Error al rechazar', 'red');
+  }
+}
+
+function actualizarBadge(count) {
+  const badge = document.getElementById('pendingCount');
+  const headerBadge = document.getElementById('headerBadge');
+  if (count > 0) {
+    badge.textContent = count;
+    badge.style.display = 'inline-block';
+    headerBadge.textContent = count + ' pendiente' + (count > 1 ? 's' : '');
+    headerBadge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+    headerBadge.style.display = 'none';
+  }
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// HISTORIAL
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+async function poblarGurusFiltro() {
+  // Poblar el selector de gurÃºs con todos
+  const sel = document.getElementById('hGuru');
+  if (sel.options.length > 1) return;
+  const todos = [...(gurusCache['Bido'] || []), ...(gurusCache['Marketing Nube'] || [])];
+  todos.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g.Nombre;
+    opt.textContent = g.Nombre;
+    sel.appendChild(opt);
+  });
+}
+
+async function cargarHistorial() {
+  document.getElementById('historyList').innerHTML = '<div class="empty"><div class="icon">â³</div><p>Cargando...</p></div>';
+
+  const params = {
+    action:      'getHistory',
+    desde:       document.getElementById('hDesde').value,
+    hasta:       document.getElementById('hHasta').value,
+    equipo:      document.getElementById('hEquipo').value,
+    guru:        document.getElementById('hGuru').value,
+    tipo:        document.getElementById('hTipo').value,
+    competencia: document.getElementById('hCompetencia').value,
+  };
+
+  // Limpiar params vacÃ­os
+  Object.keys(params).f).forEach(k => { if (!params[k]) delete params[k]; });
+  params.action = 'getHistory';
+
+  const data = await appsGet(params);
+  if (!data) return;
+  historyCache = Array.isArray(data) ? data : [];
+  renderHistorial(historyCache);
+}
+
+function renderHistorial(sbis) {
+  // Stats
+  const statsEl = document.getElementById('historyStats');
+  const positivos = sbis.filter(s => !String(s['Tipo']).toLowerCase().includes('mejorar')).length;
+  const mejorar   = sbis.length - positivos;
+
+  if (sbis.length) {
+    statsEl.style.display = 'block';
+    document.getElementById('statsContent').innerHTML = `
+      <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:14px">
+        <span>ð Total: <strong>${sbis.length}</strong></span>
+        <span>â Positivos: <strong>${positivos}</strong></span>
+        <span>â ï¸ A mejorar: <strong>${mejorar}</strong></span>
+      </div>`;
+  } else {
+    statsEl.style.display = 'none';
+  }
+
+  const el = document.getElementById('historyList');
+  if (!sbis.length) {
+    el.innerHTML = '<div class="empty"><div class="icon">ð</div><p>No hay SBIs con esos filtros</p></div>';
+    return;
+  }
+  el.innerHTML = sbis.map(sbi => renderSBICard(sbi, false)).join('');
+}
+
+function limpiarFiltros() {
+  ['hDesde','hHasta'].forEach(id => document.getElementById(id).value = '');
+  ['hEquipo','hGuru','hTipo','hCompetencia'].forEach(id => document.getElementById(id).value = '');
+  cargarHistorial();
+}
+
+function exportarCSV() {
+  if (!historyCache.length) { toast('No hay datos para exportar', 'red'); return; }
+  const headers = Object.keys(historyCache[0]);
+  const rows = historyCache.map(r => headers.map(h => '"' + String(r[h] || '').replace(/"/g, '""') + '"').join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'sbis-historial-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// DATOS LOCALES (fallback sin Apps Script)
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function getGurusLocal(equipo) {
+  const all = {
+    'Bido': [
+      { Nombre: 'AgustÃ­n Varela',  Subnivel: 'L1-02 Conector',       Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Azul Cristaldo',  Subnivel: 'L1-01 Explorador',     Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Daiana Novoa',    Subnivel: 'L1-02 Conector',       Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Nadia RolÃ³n',     Subnivel: 'L1-03 Influenciador',  Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+      { Nombre: 'RocÃ­o Perez',     Subnivel: 'L1-03 Influenciador',  Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Carolina Polito', Subnivel: 'L1-01 Explorador',     Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Carina Alvarez',  Subnivel: 'L1-01 Explorador',     Equipo: 'Bido', 'MÃ³dulo PDI': '' },
+    ],
+    'Marketing Nube': [
+      { Nombre: 'Adrian Caetano',    Subnivel: 'L1-02 Conector',      Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Maximiliano MuÃ±oz', Subnivel: 'L2-04 Multiplicador', Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Daiana SolÃ©',       Subnivel: 'L1-02 Conector',      Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Manon Cagliero',    Subnivel: 'L2-04 Multiplicador', Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Gabriel Vallejos',  Subnivel: 'L1-02 Conector',      Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Stefanie Jacinto',  Subnivel: 'L1-03 Influenciador', Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Julieta LeaÃ±os',    Subnivel: 'L1-02 Conector',      Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Matias Stefanini',  Subnivel: 'L1-03 Influenciador', Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+      { Nombre: 'Karolina Franca',   Subnivel: 'L1-02 Conector',      Equipo: 'Marketing Nube', 'MÃ³dulo PDI': '' },
+    ]
+  };
+  return all[equipo] || [];
+}
+
+function getChannelsLocal(equipo) {
+  return []; // Se completa con el Apps Script
+}
+
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// TOAST
+// ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type;
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+</script>
+
+</body>
+</html>
